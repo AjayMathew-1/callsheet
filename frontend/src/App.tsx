@@ -60,7 +60,7 @@ function App() {
       setJustSaved(true)
       if (typeof window !== 'undefined' && window.innerWidth < 1024) {
         document
-          .getElementById('call-sheet-preview')
+          .getElementById('call-sheet-document')
           ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
       }
     }
@@ -145,9 +145,14 @@ function App() {
                 onUpdate={updateCastMember}
                 onDelete={deleteCastMember}
               />
+            </div>
 
-              {/* Explicit Save & Review bar at the end of the form stack */}
-              <div className="card flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              id="call-sheet-preview"
+              className="print-area scroll-mt-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pb-1"
+            >
+              {/* Visible at first glance at top of the right column on desktop, and right after Cast on mobile */}
+              <div className="no-print card mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-secondary-text">
                   Changes autosave in your browser. Tap save to check required fields &amp; review.
                 </p>
@@ -169,13 +174,11 @@ function App() {
                   )}
                 </Button>
               </div>
-            </div>
 
-            <div
-              id="call-sheet-preview"
-              className="print-area scroll-mt-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pb-1"
-            >
-              <div className="no-print mb-3 flex items-center justify-between gap-2 lg:hidden">
+              <div
+                id="call-sheet-document"
+                className="no-print mb-3 flex scroll-mt-4 items-center justify-between gap-2 lg:hidden"
+              >
                 <h2 className="flex items-center gap-2 text-base font-bold text-primary-text">
                   <Eye aria-hidden="true" size={18} className="text-accent" />
                   Call Sheet Preview
