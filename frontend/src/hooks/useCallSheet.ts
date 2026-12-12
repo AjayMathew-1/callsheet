@@ -112,6 +112,13 @@ export function useCallSheet() {
     [],
   )
 
+  /** Explicitly persists the current call sheet immediately and updates saveStatus. */
+  const saveNow = useCallback((): boolean => {
+    const ok = saveCallSheet(callSheet)
+    setSaveStatus(ok ? 'saved' : 'error')
+    return ok
+  }, [callSheet])
+
   /** Archives the current non-empty sheet to History and starts a fresh blank sheet. */
   const startNewSheet = useCallback(() => {
     if (!isSheetBlank(callSheet)) {
@@ -160,6 +167,7 @@ export function useCallSheet() {
     deleteCastMember,
     loadSampleData,
     removeSampleData,
+    saveNow,
     startNewSheet,
     restoreFromHistory,
     deleteFromHistory,

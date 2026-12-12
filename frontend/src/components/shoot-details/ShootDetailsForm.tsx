@@ -1,5 +1,6 @@
 import { memo, useState } from 'react'
 import { CalendarDays, Clock, MapPin } from 'lucide-react'
+import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import type { ShootDetails } from '../../types/callSheet'
 import { getTodayDateString, isPastDate } from '../../utils/dateUtils'
 import { normalizeText, validateShootDetails } from '../../utils/validation'
@@ -8,6 +9,8 @@ import { SectionHeader } from '../ui/SectionHeader'
 
 interface ShootDetailsFormProps {
   details: ShootDetails
+  /** Incremented when the user taps "Save Call Sheet" to reveal & focus any missing fields. */
+  validateAttempts?: number
   onChange: (patch: Partial<ShootDetails>) => void
 }
 
@@ -19,21 +22,30 @@ type TouchedFields = Partial<Record<keyof ShootDetails, boolean>>
  * Stacks vertically on small/standard phones (< 560px) so native date and time
  * pickers never clip, switching to two columns only when ample width exists.
  */
-function ShootDetailsFormComponent({ details, onChange }: ShootDetailsFormProps) {
+function ShootDetailsFormComponent({
+  details,
+  validateAttempts = 0,
+  onChange,
+}: ShootDetailsFormProps) {
   const [touched, setTouched] = useState<TouchedFields>({})
+  const formRef = useFocusFirstInvalid(validateAttempts)
   const today = getTodayDateString()
   const errors = validateShootDetails(details, today)
 
   const markTouched = (field: keyof ShootDetails) => () =>
     setTouched((current) => ({ ...current, [field]: true }))
   const hasCompletePastYear = !details.date.startsWith('0') && isPastDate(details.date, today)
+  const showAllErrors = validateAttempts > 0
   const errorFor = (field: keyof ShootDetails) =>
-    touched[field] || (field === 'date' && hasCompletePastYear) ? errors[field] : undefined
+    showAllErrors || touched[field] || (field === 'date' && hasCompletePastYear)
+      ? errors[field]
+      : undefined
 
   return (
     <section className="card" aria-label="Shoot day details">
       <SectionHeader icon={CalendarDays} title="Shoot Day Details" />
       <form
+        ref={formRef}
         className="grid grid-cols-1 gap-3.5 min-[560px]:grid-cols-2 sm:gap-4"
         noValidate
         onSubmit={(e) => e.preventDefault()}

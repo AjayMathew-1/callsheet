@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Eye, FlaskConical, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Download, Eye, FlaskConical, Save, Trash2 } from 'lucide-react'
 import { AppHeader } from './components/layout/AppHeader'
 import { AppSidebar, type SidebarPanel } from './components/layout/AppSidebar'
 import { HistoryModal } from './components/layout/HistoryModal'
@@ -12,6 +12,7 @@ import { CallSheetPreview } from './components/call-sheet/CallSheetPreview'
 import { Button } from './components/ui/Button'
 import { ConfirmDialog } from './components/ui/ConfirmDialog'
 import { useCallSheet } from './hooks/useCallSheet'
+import { hasErrors, validateShootDetails } from './utils/validation'
 
 function App() {
   const {
@@ -32,6 +33,7 @@ function App() {
     deleteCastMember,
     loadSampleData,
     removeSampleData,
+    saveNow,
     startNewSheet,
     restoreFromHistory,
     deleteFromHistory,
@@ -40,6 +42,29 @@ function App() {
   const [activeModal, setActiveModal] = useState<'none' | 'history' | 'settings' | 'newSheet'>(
     'none',
   )
+  const [validateAttempts, setValidateAttempts] = useState(0)
+  const [justSaved, setJustSaved] = useState(false)
+
+  useEffect(() => {
+    if (!justSaved) return
+    const timer = window.setTimeout(() => setJustSaved(false), 2500)
+    return () => window.clearTimeout(timer)
+  }, [justSaved])
+
+  const handleSaveCallSheet = () => {
+    if (hasErrors(validateShootDetails(callSheet.shootDetails))) {
+      setValidateAttempts((count) => count + 1)
+      return
+    }
+    if (saveNow()) {
+      setJustSaved(true)
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        document
+          .getElementById('call-sheet-preview')
+          ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+      }
+    }
+  }
 
   const sidebarPanel: SidebarPanel =
     activeModal === 'history' ? 'history' : activeModal === 'settings' ? 'settings' : 'sheet'
@@ -103,7 +128,11 @@ function App() {
 
           <div className="app-layout grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:items-start">
             <div className="no-print flex flex-col gap-4 sm:gap-5">
-              <ShootDetailsForm details={callSheet.shootDetails} onChange={updateShootDetails} />
+              <ShootDetailsForm
+                details={callSheet.shootDetails}
+                validateAttempts={validateAttempts}
+                onChange={updateShootDetails}
+              />
               <SceneManager
                 scenes={sortedScenes}
                 onAdd={addScene}
@@ -116,6 +145,30 @@ function App() {
                 onUpdate={updateCastMember}
                 onDelete={deleteCastMember}
               />
+
+              {/* Explicit Save & Review bar at the end of the form stack */}
+              <div className="card flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-secondary-text">
+                  Changes autosave in your browser. Tap save to check required fields &amp; review.
+                </p>
+                <Button
+                  variant="primary"
+                  onClick={handleSaveCallSheet}
+                  className="min-h-12 w-full shrink-0 text-sm sm:min-h-10 sm:w-auto"
+                >
+                  {justSaved ? (
+                    <>
+                      <Check aria-hidden="true" size={17} strokeWidth={2.5} />
+                      Call Sheet Saved
+                    </>
+                  ) : (
+                    <>
+                      <Save aria-hidden="true" size={17} />
+                      Save Call Sheet
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
 
             <div
@@ -136,6 +189,18 @@ function App() {
                 shootDayLabel={callSheet.shootDayLabel}
                 productionNote={callSheet.productionNote}
               />
+
+              {/* Mobile bottom export action right beneath the preview */}
+              <div className="no-print mt-4 lg:hidden">
+                <Button
+                  variant="secondary"
+                  onClick={() => window.print()}
+                  className="min-h-12 w-full"
+                >
+                  <Download aria-hidden="true" size={17} />
+                  Download PDF
+                </Button>
+              </div>
             </div>
           </div>
           </PageContainer>

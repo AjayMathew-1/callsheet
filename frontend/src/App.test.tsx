@@ -137,6 +137,22 @@ describe('shoot details → preview → persistence', () => {
     expect(location).toHaveValue('Bangalore Film City')
     expect(within(preview()).getByText('Bangalore Film City')).toBeInTheDocument()
   })
+
+  it('Save Call Sheet reveals missing shoot-day fields and focuses the first invalid field, then confirms when valid', async () => {
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /save call sheet/i }))
+
+    expect(screen.getByText('Shoot date is required.')).toBeInTheDocument()
+    expect(screen.getByText('Shoot location is required.')).toBeInTheDocument()
+    expect(screen.getByText('General call time is required.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/shoot date/i)).toHaveFocus()
+
+    await fillShootDay('2099-12-20', 'Bangalore Film City', '07:00')
+    await user.click(screen.getByRole('button', { name: /save call sheet/i }))
+
+    expect(screen.getByRole('button', { name: /call sheet saved/i })).toBeInTheDocument()
+    expect(window.localStorage.getItem(STORAGE_KEY)).toContain('Bangalore Film City')
+  })
 })
 
 describe('scenes', () => {
