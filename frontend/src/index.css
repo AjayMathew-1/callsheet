@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/*
+ * PAULY JR PICTURES — Cinema Gold & Charcoal design tokens.
+ * Raw values live in :root as --pj-* variables; @theme inline maps them to
+ * Tailwind utilities (bg-background, bg-surface, bg-accent, text-primary-text,
+ * text-secondary-text, border-border, text-success, text-danger).
+ */
+:root {
+  --pj-background: #09090b;
+  --pj-surface: #121215;
+  --pj-surface-raised: #19191e;
+  --pj-accent: #f5c518;
+  --pj-accent-strong: #f5c518;
+  --pj-accent-strong-hover: #eab308;
+  --pj-text: #f5f5f7;
+  --pj-text-muted: #9a9aa6;
+  --pj-border: #26262e;
+  --pj-success: #34d399;
+  --pj-danger: #ef4444;
+}
+
+@theme inline {
+  --color-background: var(--pj-background);
+  --color-surface: var(--pj-surface);
+  --color-surface-raised: var(--pj-surface-raised);
+  --color-accent: var(--pj-accent);
+  --color-accent-strong: var(--pj-accent-strong);
+  --color-accent-strong-hover: var(--pj-accent-strong-hover);
+  --color-primary-text: var(--pj-text);
+  --color-secondary-text: var(--pj-text-muted);
+  --color-border: var(--pj-border);
+  --color-success: var(--pj-success);
+  --color-danger: var(--pj-danger);
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    background-color: var(--pj-background);
+    color: var(--pj-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pj-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Dark editor panel: 16px padding on phones, 22px/24px on larger screens. */
+  .card {
+    border-radius: 0.875rem;
+    border: 1px solid var(--pj-border);
+    background-color: var(--pj-surface);
+    padding: 1rem;
+    box-shadow:
+      0 4px 20px rgb(0 0 0 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  @media (min-width: 40rem) {
+    .card {
+      padding: 1.375rem 1.5rem;
+    }
+  }
+
+  /*
+   * Renders the yellow-background Pauly Jr. logo (/images.jfif) as crisp black
+   * ink directly on white call-sheet paper, removing the yellow square box.
+   */
+  .brand-logo-ink {
+    filter: grayscale(1) brightness(1.32) contrast(2.6);
+    mix-blend-mode: multiply;
+  }
+}
